@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SYSTEM ACCESS</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #0f0;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            overflow: hidden;
+        }
+        input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid #0f0;
+            color: #fff;
+            font-size: 24px;
+            padding: 10px;
+            text-align: center;
+            outline: none;
+            width: 300px;
+            margin-bottom: 20px;
+            font-family: inherit;
+            letter-spacing: 2px;
+        }
+        button {
+            background: #0f0;
+            color: #000;
+            border: none;
+            padding: 10px 40px;
+            font-size: 18px;
+            cursor: pointer;
+            font-weight: bold;
+            font-family: inherit;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+        }
+        button:hover {
+            background: #fff;
+            box-shadow: 0 0 15px #0f0;
+        }
+        .message {
+            margin-top: 20px;
+            font-size: 16px;
+            min-height: 20px;
+            opacity: 0.8;
+        }
+        .hidden { display: none !important; }
+        .cipher-box {
+            border: 1px dashed #0f0;
+            padding: 15px 30px;
+            margin: 20px 0;
+            font-size: 20px;
+            letter-spacing: 3px;
+            background: rgba(0, 255, 0, 0.05);
+            word-break: break-all;
+            max-width: 90%;
+        }
+        .hint {
+            font-size: 14px;
+            color: #0a0;
+            margin-top: 10px;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- STEP 1 -->
+    <div id="step1">
+        <p>> ENTER AUTHENTICATION KEY:</p>
+        <input type="text" id="input1" autocomplete="off" spellcheck="false">
+        <br>
+        <button onclick="checkStep1()">EXECUTE</button>
+        <div class="message" id="msg1"></div>
+    </div>
+
+    <!-- STEP 2 (with cipher) -->
+    <div id="step2" class="hidden">
+        <p>> NEXT LAYER ENCRYPTED:</p>
+        <div class="cipher-box" id="cipher2"></div>
+        <p class="hint">DECRYPT THIS TO FIND THE NEXT KEY</p>
+        <input type="text" id="input2" autocomplete="off" spellcheck="false" placeholder="Decrypted answer...">
+        <br>
+        <button onclick="checkStep2()">VERIFY</button>
+        <div class="message" id="msg2"></div>
+    </div>
+
+    <!-- FINAL STEP (with cipher) -->
+    <div id="final" class="hidden">
+        <p>> FINAL ENCRYPTION:</p>
+        <div class="cipher-box" id="cipher3"></div>
+        <p class="hint">FINAL DECRYPTION REQUIRED</p>
+        <input type="text" id="input3" autocomplete="off" spellcheck="false" placeholder="Final decrypted answer...">
+        <br>
+        <button onclick="checkFinal()">UNLOCK SYSTEM</button>
+        <div class="message" id="msgFinal"></div>
+    </div>
+
+    <!-- SUCCESS SCREEN -->
+    <div id="success" class="hidden">
+        <h1 style="color:#0f0; text-shadow: 0 0 10px #0f0;">ACCESS GRANTED</h1>
+        <p>SYSTEM FULLY UNLOCKED.</p>
+    </div>
+
+    <script>
+        // CONFIGURATION
+        const CODES = {
+            step1: "igoodboy",
+            step2: "cat",
+            final: "ilovecat"
+        };
+
+        // CIPHERS FOR NEXT STEPS (ROT13 encoded)
+        const CIPHERS = {
+            step2: "png",           // ROT13 of "cat"
+            final: "vybirpng"       // ROT13 of "ilovecat"
+        };
+
+        function showError(elementId, text) {
+            const el = document.getElementById(elementId);
+            el.innerText = "> ERROR: " + text;
+            el.style.color = '#ff3333';
+            setTimeout(() => { el.innerText = ""; }, 2000);
+        }
+
+        function checkStep1() {
+            const val = document.getElementById('input1').value.toLowerCase().trim();
+            if (val === CODES.step1) {
+                document.getElementById('step1').classList.add('hidden');
+                document.getElementById('step2').classList.remove('hidden');
+                document.getElementById('cipher2').innerText = CIPHERS.step2;
+            } else {
+                showError('msg1', 'INVALID KEY');
+            }
+        }
+
+        function checkStep2() {
+            const val = document.getElementById('input2').value.toLowerCase().trim();
+            if (val === CODES.step2) {
+                document.getElementById('step2').classList.add('hidden');
+                document.getElementById('final').classList.remove('hidden');
+                document.getElementById('cipher3').innerText = CIPHERS.final;
+            } else {
+                showError('msg2', 'DECRYPTION FAILED');
+            }
+        }
+
+        function checkFinal() {
+            const val = document.getElementById('input3').value.toLowerCase().trim();
+            if (val === CODES.final) {
+                document.getElementById('final').classList.add('hidden');
+                document.getElementById('success').classList.remove('hidden');
+            } else {
+                showError('msgFinal', 'FINAL KEY REJECTED');
+            }
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                if (!document.getElementById('step1').classList.contains('hidden')) checkStep1();
+                else if (!document.getElementById('step2').classList.contains('hidden')) checkStep2();
+                else if (!document.getElementById('final').classList.contains('hidden')) checkFinal();
+            }
+        });
+    </script>
+</body>
+</html>
